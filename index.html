@@ -124,13 +124,12 @@
     }
 
     .track-remove {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.08em;
       color: #999999;
       background: transparent;
       border: none;
-      padding: 2px 6px;
+      padding: 2px 8px;
       cursor: pointer;
     }
 
@@ -146,7 +145,6 @@
       cursor: ew-resize;
     }
 
-    /* Seção de Efeito com Linha Sonora Reativa */
     .fx-section {
       padding: 4px 20px 10px;
       display: flex;
@@ -227,7 +225,6 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
     }
 
-    /* Rodapé com 5 Botões Circulares em Degradê Laranja */
     footer {
       padding: 4px 16px 20px;
       display: flex;
@@ -276,11 +273,11 @@
       pointer-events: none;
     }
 
-    .tone-1 { background: #FF9436; } /* LOOP */
-    .tone-2 { background: #FF6B00; } /* CLEAR */
-    .tone-3 { background: #EA4C00; } /* LISTEN */
-    .tone-4 { background: #D13800; } /* OPEN */
-    .tone-5 { background: #B32800; } /* SAVE */
+    .tone-1 { background: #FF9436; }
+    .tone-2 { background: #FF6B00; }
+    .tone-3 { background: #EA4C00; }
+    .tone-4 { background: #D13800; }
+    .tone-5 { background: #B32800; }
 
     .divider-line {
       width: 1px;
@@ -327,7 +324,6 @@
   </header>
 
   <main id="tracksContainer">
-    <!-- Track 1 -->
     <div class="track-lane selected" id="lane-0">
       <div class="track-header" data-track="0">
         <div class="track-info">
@@ -338,7 +334,6 @@
       <canvas class="wave-canvas" id="canvas-0" data-track="0"></canvas>
     </div>
 
-    <!-- Track 2 -->
     <div class="track-lane hidden" id="lane-1">
       <div class="track-header" data-track="1">
         <div class="track-info">
@@ -350,7 +345,6 @@
       <canvas class="wave-canvas" id="canvas-1" data-track="1"></canvas>
     </div>
 
-    <!-- Track 3 -->
     <div class="track-lane hidden" id="lane-2">
       <div class="track-header" data-track="2">
         <div class="track-info">
@@ -418,7 +412,6 @@
     const SELECTION_RADIUS = 0.095;
     let selectedTrack = 0;
 
-    // Estado independente das 3 faixas
     const tracks = [0, 1, 2].map(i => ({
       index: i,
       loaded: i === 0,
@@ -437,23 +430,20 @@
       grainTimer: null
     }));
 
-    // Controle de sources ativas e duplo toque em LISTEN
     let activeSources = [];
     let fullPlayAnimId = null;
     let lastPlayTapTime = 0;
     let singleTapTimer = null;
 
-    // Looper Zero-Gap Multi-Track: 'idle' | 'armed' | 'recording' | 'playing' | 'overdub_armed' | 'overdubbing'
     let loopState = 'idle';
     let loopStartTime = 0;
     let loopDuration = 0;
-    let loopEvents = []; // { time, track, x }
+    let loopEvents = [];
     let loopLastRecordTime = [0, 0, 0];
     let loopPlaybackRaf = null;
     let loopPlaybackIndex = 0;
     let lastLoopGrainTime = [0, 0, 0];
 
-    // 15 Efeitos DSP
     const EFFECTS = [
       '0 · BYPASS (VOLUME)',
       '1 · LOW-PASS FILTER',
@@ -476,7 +466,7 @@
     let fxAmount = 0.75;
     let fxNodes = null;
 
-    // --- 1. Síntese inicial da palavra "tecnologia" na TRK 01 ---
+    // --- 1. Síntese inicial da palavra "tecnologia" ---
     function generateTecnologiaSamples(sampleRate) {
       const duration = 1.65;
       const length = Math.floor(sampleRate * duration);
@@ -566,13 +556,12 @@
       return peaks.map(p => Math.max(0.06, p / maxPeak));
     }
 
-    const initialSamples = generateTecnologiaSamples(44100);
-    tracks[0].rawSamples = initialSamples;
-    tracks[0].peaks = computePeaksFromFloatArray(initialSamples);
+    const previewSamples = generateTecnologiaSamples(44100);
+    tracks[0].peaks = computePeaksFromFloatArray(previewSamples);
 
-    // --- 2. Cadeia de Efeitos DSP + AnalyserNode ---
+    // --- 2. Cadeia de Efeitos DSP Segura para Mobile ---
     function createImpulseResponse(ctx, duration, decay) {
-      const len = Math.floor(ctx.sampleRate * duration);
+      const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
       const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let c = 0; c < 2; c++) {
         const ch = impulse.getChannelData(c);
@@ -584,7 +573,7 @@
     }
 
     function makeFuzzCurve(drive) {
-      const samples = 44100;
+      const samples = 4096;
       const curve = new Float32Array(samples);
       const k = 1 + drive * 65;
       for (let i = 0; i < samples; i++) {
@@ -595,7 +584,7 @@
     }
 
     function makeBitcrushCurve(bits) {
-      const samples = 44100;
+      const samples = 4096;
       const curve = new Float32Array(samples);
       const step = Math.pow(0.5, bits);
       for (let i = 0; i < samples; i++) {
@@ -617,7 +606,7 @@
       lowpass.Q.value = 1;
 
       const shaper = ctx.createWaveShaper();
-      shaper.oversample = '2x';
+      shaper.oversample = 'none';
 
       const delayL = ctx.createDelay(2.0);
       const delayR = ctx.createDelay(2.0);
@@ -630,10 +619,8 @@
       tapeFilter.type = 'lowpass';
       tapeFilter.frequency.value = 2600;
 
-      const merger = ctx.createChannelMerger(2);
-
       const convolver = ctx.createConvolver();
-      convolver.buffer = createImpulseResponse(ctx, 2.0, 2.8);
+      convolver.buffer = createImpulseResponse(ctx, 1.8, 2.8);
 
       const modDelay = ctx.createDelay(0.1);
       modDelay.delayTime.value = 0.015;
@@ -650,8 +637,7 @@
       const tremoloGain = ctx.createGain();
       tremoloGain.gain.value = 1.0;
 
-      const panner = ctx.createStereoPanner();
-      panner.pan.value = 0;
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
 
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
@@ -659,7 +645,7 @@
       lfo.frequency.value = 2.0;
       lfoGain.gain.value = 0;
       lfo.connect(lfoGain);
-      lfo.start();
+      lfo.start(0);
 
       input.connect(shaper);
       shaper.connect(lowpass);
@@ -671,9 +657,11 @@
 
       const coreOut = phaserFilters[3];
 
+      // Dry
       coreOut.connect(dryGain);
       dryGain.connect(tremoloGain);
 
+      // Delay Estéreo / Fita (sem ChannelMerger problemático)
       coreOut.connect(delayL);
       coreOut.connect(delayR);
       delayL.connect(tapeFilter);
@@ -681,13 +669,14 @@
       fbL.connect(delayL);
       delayR.connect(fbR);
       fbR.connect(delayR);
-      delayL.connect(merger, 0, 0);
-      delayR.connect(merger, 0, 1);
-      merger.connect(wetGain);
+      delayL.connect(wetGain);
+      delayR.connect(wetGain);
 
+      // Reverb
       coreOut.connect(convolver);
       convolver.connect(wetGain);
 
+      // Chorus / Flanger
       coreOut.connect(modDelay);
       modDelay.connect(modFb);
       modFb.connect(modDelay);
@@ -714,114 +703,116 @@
     function applyFxToNodes(ctx, n, idx, amt) {
       const now = ctx.currentTime;
 
-      n.masterGain.gain.setTargetAtTime(0.85, now, 0.02);
-      n.dryGain.gain.setTargetAtTime(1.0, now, 0.02);
-      n.wetGain.gain.setTargetAtTime(0.0, now, 0.02);
+      n.masterGain.gain.setValueAtTime(0.95, now);
+      n.dryGain.gain.setValueAtTime(1.0, now);
+      n.wetGain.gain.setValueAtTime(0.0, now);
       n.lowpass.type = 'lowpass';
-      n.lowpass.frequency.setTargetAtTime(18000, now, 0.02);
-      n.lowpass.Q.setTargetAtTime(1.0, now, 0.02);
+      n.lowpass.frequency.setValueAtTime(18000, now);
+      n.lowpass.Q.setValueAtTime(1.0, now);
       n.shaper.curve = null;
-      n.fbL.gain.setTargetAtTime(0, now, 0.02);
-      n.fbR.gain.setTargetAtTime(0, now, 0.02);
-      n.tapeFilter.frequency.setTargetAtTime(12000, now, 0.02);
-      n.modFb.gain.setTargetAtTime(0, now, 0.02);
-      n.tremoloGain.gain.setTargetAtTime(1.0, now, 0.02);
-      n.panner.pan.setTargetAtTime(0, now, 0.02);
+      n.fbL.gain.setValueAtTime(0, now);
+      n.fbR.gain.setValueAtTime(0, now);
+      n.tapeFilter.frequency.setValueAtTime(12000, now);
+      n.modFb.gain.setValueAtTime(0, now);
+      n.tremoloGain.gain.setValueAtTime(1.0, now);
+      if (n.panner.pan) n.panner.pan.setValueAtTime(0, now);
 
       try { n.lfoGain.disconnect(); } catch (e) {}
 
       switch (idx) {
         case 0:
-          n.masterGain.gain.setTargetAtTime(amt * 1.15, now, 0.02);
+          n.masterGain.gain.setValueAtTime(Math.max(0.05, amt * 1.25), now);
           break;
         case 1:
           const minF = 120, maxF = 15000;
           const cutoff = minF * Math.pow(maxF / minF, amt);
-          n.lowpass.frequency.setTargetAtTime(cutoff, now, 0.02);
-          n.lowpass.Q.setTargetAtTime(4.5, now, 0.02);
+          n.lowpass.frequency.setValueAtTime(cutoff, now);
+          n.lowpass.Q.setValueAtTime(4.5, now);
           break;
         case 2:
-          n.delayL.delayTime.setTargetAtTime(0.22, now, 0.02);
-          n.delayR.delayTime.setTargetAtTime(0.31, now, 0.02);
-          n.fbL.gain.setTargetAtTime(amt * 0.68, now, 0.02);
-          n.fbR.gain.setTargetAtTime(amt * 0.68, now, 0.02);
-          n.wetGain.gain.setTargetAtTime(amt * 0.75, now, 0.02);
+          n.delayL.delayTime.setValueAtTime(0.22, now);
+          n.delayR.delayTime.setValueAtTime(0.31, now);
+          n.fbL.gain.setValueAtTime(amt * 0.65, now);
+          n.fbR.gain.setValueAtTime(amt * 0.65, now);
+          n.wetGain.gain.setValueAtTime(amt * 0.7, now);
           break;
         case 3:
-          n.delayL.delayTime.setTargetAtTime(0.28, now, 0.02);
-          n.delayR.delayTime.setTargetAtTime(0.29, now, 0.02);
-          n.tapeFilter.frequency.setTargetAtTime(1400 + (1 - amt) * 1800, now, 0.02);
-          n.fbL.gain.setTargetAtTime(amt * 0.74, now, 0.02);
-          n.fbR.gain.setTargetAtTime(amt * 0.74, now, 0.02);
+          n.delayL.delayTime.setValueAtTime(0.28, now);
+          n.delayR.delayTime.setValueAtTime(0.29, now);
+          n.tapeFilter.frequency.setValueAtTime(1400 + (1 - amt) * 1800, now);
+          n.fbL.gain.setValueAtTime(amt * 0.7, now);
+          n.fbR.gain.setValueAtTime(amt * 0.7, now);
           n.shaper.curve = makeFuzzCurve(amt * 0.25);
-          n.wetGain.gain.setTargetAtTime(amt * 0.85, now, 0.02);
+          n.wetGain.gain.setValueAtTime(amt * 0.75, now);
           break;
         case 4:
-          n.convolver.buffer = createImpulseResponse(ctx, 0.8 + amt * 1.8, 3.0);
-          n.wetGain.gain.setTargetAtTime(amt * 0.9, now, 0.02);
+          n.convolver.buffer = createImpulseResponse(ctx, 0.8 + amt * 1.6, 3.0);
+          n.wetGain.gain.setValueAtTime(amt * 0.85, now);
           break;
         case 5:
-          n.convolver.buffer = createImpulseResponse(ctx, 2.5 + amt * 3.2, 1.4);
-          n.dryGain.gain.setTargetAtTime(1.0 - amt * 0.35, now, 0.02);
-          n.wetGain.gain.setTargetAtTime(amt * 1.15, now, 0.02);
+          n.convolver.buffer = createImpulseResponse(ctx, 2.2 + amt * 2.8, 1.5);
+          n.dryGain.gain.setValueAtTime(1.0 - amt * 0.3, now);
+          n.wetGain.gain.setValueAtTime(amt * 1.05, now);
           break;
         case 6:
-          n.delayL.delayTime.setTargetAtTime(0.25, now, 0.02);
-          n.delayR.delayTime.setTargetAtTime(0.35, now, 0.02);
-          n.fbL.gain.setTargetAtTime(amt * 0.52, now, 0.02);
-          n.fbR.gain.setTargetAtTime(amt * 0.52, now, 0.02);
-          n.convolver.buffer = createImpulseResponse(ctx, 2.2, 2.2);
-          n.wetGain.gain.setTargetAtTime(amt * 0.7, now, 0.02);
+          n.delayL.delayTime.setValueAtTime(0.25, now);
+          n.delayR.delayTime.setValueAtTime(0.35, now);
+          n.fbL.gain.setValueAtTime(amt * 0.5, now);
+          n.fbR.gain.setValueAtTime(amt * 0.5, now);
+          n.convolver.buffer = createImpulseResponse(ctx, 2.0, 2.2);
+          n.wetGain.gain.setValueAtTime(amt * 0.65, now);
           break;
         case 7:
-          n.modDelay.delayTime.setTargetAtTime(0.022, now, 0.02);
-          n.lfo.frequency.setTargetAtTime(0.6 + amt * 3.8, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(0.006 * amt, now, 0.02);
+          n.modDelay.delayTime.setValueAtTime(0.022, now);
+          n.lfo.frequency.setValueAtTime(0.6 + amt * 3.8, now);
+          n.lfoGain.gain.setValueAtTime(0.006 * amt, now);
           n.lfoGain.connect(n.modDelay.delayTime);
-          n.wetGain.gain.setTargetAtTime(0.65 * amt, now, 0.02);
+          n.wetGain.gain.setValueAtTime(0.65 * amt, now);
           break;
         case 8:
-          n.modDelay.delayTime.setTargetAtTime(0.005, now, 0.02);
-          n.modFb.gain.setTargetAtTime(0.78 * amt, now, 0.02);
-          n.lfo.frequency.setTargetAtTime(0.2 + amt * 3.2, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(0.0035, now, 0.02);
+          n.modDelay.delayTime.setValueAtTime(0.005, now);
+          n.modFb.gain.setValueAtTime(0.75 * amt, now);
+          n.lfo.frequency.setValueAtTime(0.2 + amt * 3.2, now);
+          n.lfoGain.gain.setValueAtTime(0.0035, now);
           n.lfoGain.connect(n.modDelay.delayTime);
-          n.wetGain.gain.setTargetAtTime(0.75, now, 0.02);
+          n.wetGain.gain.setValueAtTime(0.7, now);
           break;
         case 9:
-          n.lfo.frequency.setTargetAtTime(0.3 + amt * 5.5, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(1400, now, 0.02);
+          n.lfo.frequency.setValueAtTime(0.3 + amt * 5.5, now);
+          n.lfoGain.gain.setValueAtTime(1400, now);
           n.phaserFilters.forEach((f, k) => {
-            f.frequency.setTargetAtTime(600 + k * 450, now, 0.02);
+            f.frequency.setValueAtTime(600 + k * 450, now);
             n.lfoGain.connect(f.frequency);
           });
           break;
         case 10:
-          n.lfo.frequency.setTargetAtTime(1.5 + amt * 12.0, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(0.48 * amt, now, 0.02);
-          n.tremoloGain.gain.setTargetAtTime(1.0 - 0.48 * amt, now, 0.02);
+          n.lfo.frequency.setValueAtTime(1.5 + amt * 12.0, now);
+          n.lfoGain.gain.setValueAtTime(0.45 * amt, now);
+          n.tremoloGain.gain.setValueAtTime(1.0 - 0.45 * amt, now);
           n.lfoGain.connect(n.tremoloGain.gain);
           break;
         case 11:
-          n.lfo.frequency.setTargetAtTime(0.5 + amt * 7.5, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(0.95, now, 0.02);
-          n.lfoGain.connect(n.panner.pan);
+          if (n.panner.pan) {
+            n.lfo.frequency.setValueAtTime(0.5 + amt * 7.5, now);
+            n.lfoGain.gain.setValueAtTime(0.95, now);
+            n.lfoGain.connect(n.panner.pan);
+          }
           break;
         case 12:
           const bits = Math.max(2, Math.round(12 - amt * 9.5));
           n.shaper.curve = makeBitcrushCurve(bits);
-          n.lowpass.frequency.setTargetAtTime(2200 + (1 - amt) * 10000, now, 0.02);
+          n.lowpass.frequency.setValueAtTime(2200 + (1 - amt) * 10000, now);
           break;
         case 13:
           n.shaper.curve = makeFuzzCurve(amt);
-          n.masterGain.gain.setTargetAtTime(0.65, now, 0.02);
+          n.masterGain.gain.setValueAtTime(0.72, now);
           break;
         case 14:
           n.lowpass.type = 'bandpass';
-          n.lowpass.Q.setTargetAtTime(4.0 + amt * 5.0, now, 0.02);
-          n.lowpass.frequency.setTargetAtTime(900, now, 0.02);
-          n.lfo.frequency.setTargetAtTime(0.8 + amt * 6.5, now, 0.02);
-          n.lfoGain.gain.setTargetAtTime(1800 * amt, now, 0.02);
+          n.lowpass.Q.setValueAtTime(4.0 + amt * 5.0, now);
+          n.lowpass.frequency.setValueAtTime(900, now);
+          n.lfo.frequency.setValueAtTime(0.8 + amt * 6.5, now);
+          n.lfoGain.gain.setValueAtTime(1800 * amt, now);
           n.lfoGain.connect(n.lowpass.frequency);
           break;
       }
@@ -832,12 +823,12 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
 
-        tracks.forEach(trk => {
-          if (trk.loaded && !trk.buffer && trk.rawSamples) {
-            trk.buffer = audioCtx.createBuffer(1, trk.rawSamples.length, 44100);
-            trk.buffer.getChannelData(0).set(trk.rawSamples);
-          }
-        });
+        // Gera o som inicial usando a taxa de amostragem nativa do aparelho (44.1kHz ou 48kHz)
+        const nativeSamples = generateTecnologiaSamples(audioCtx.sampleRate);
+        tracks[0].rawSamples = nativeSamples;
+        tracks[0].buffer = audioCtx.createBuffer(1, nativeSamples.length, audioCtx.sampleRate);
+        tracks[0].buffer.getChannelData(0).set(nativeSamples);
+        tracks[0].peaks = computePeaksFromFloatArray(nativeSamples);
 
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
@@ -847,9 +838,19 @@
         fxNodes = buildFxGraph(audioCtx, currentFxIndex, fxAmount, analyserNode);
         analyserNode.connect(audioCtx.destination);
       }
-      if (audioCtx.state === 'suspended') {
+
+      if (audioCtx.state !== 'running') {
         audioCtx.resume();
       }
+
+      // Desbloqueio obrigatório de áudio no Android/iOS no gesto do usuário
+      try {
+        const silentBuf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+        const silentSrc = audioCtx.createBufferSource();
+        silentSrc.buffer = silentBuf;
+        silentSrc.connect(audioCtx.destination);
+        silentSrc.start(0);
+      } catch (e) {}
     }
 
     // --- 3. Controles da Barra de Efeito ---
@@ -968,9 +969,9 @@
       source.buffer = buffer;
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(0.88 * gainScale, startTime + grainDur * 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + grainDur);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(0.95 * gainScale, startTime + grainDur * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + grainDur);
 
       source.connect(gain);
       gain.connect(destinationNode);
@@ -1057,7 +1058,7 @@
           if (tracks[ev.track] && tracks[ev.track].loaded) {
             activeXPerTrack[ev.track] = ev.x;
             if (now - lastLoopGrainTime[ev.track] > 52) {
-              triggerGrain(ev.track, ev.x, 0.82);
+              triggerGrain(ev.track, ev.x, 0.85);
               lastLoopGrainTime[ev.track] = now;
             }
           }
@@ -1227,14 +1228,12 @@
       const loadedTracks = tracks.filter(t => t.loaded && t.buffer);
       if (loadedTracks.length === 0) return;
 
-      let maxDurMs = 0;
       loadedTracks.forEach(trk => {
         const source = audioCtx.createBufferSource();
         source.buffer = trk.buffer;
         source.connect(fxNodes.input);
-        source.start();
+        source.start(0);
         trackSource(source);
-        maxDurMs = Math.max(maxDurMs, trk.buffer.duration * 1000);
       });
 
       const startTime = performance.now();
@@ -1263,6 +1262,7 @@
     }
 
     playFullBtn.addEventListener('click', () => {
+      ensureAudio();
       const now = performance.now();
       const delta = now - lastPlayTapTime;
       lastPlayTapTime = now;
@@ -1290,7 +1290,7 @@
       }, 240);
     });
 
-    // --- 9. Save WAV Export (Mixagem das 3 Faixas + Efeito) ---
+    // --- 9. Save WAV Export ---
     function audioBufferToWavBlob(buffer) {
       const numChannels = buffer.numberOfChannels;
       const sampleRate = buffer.sampleRate;
@@ -1371,7 +1371,7 @@
             if (!trk || !trk.loaded || !trk.buffer) continue;
             const evTimeSec = ev.time / 1000;
             if (evTimeSec - lastGrainSec[ev.track] >= 0.048) {
-              triggerGrainOnContext(offlineCtx, trk.buffer, offlineFx.input, ev.x, evTimeSec, 0.82);
+              triggerGrainOnContext(offlineCtx, trk.buffer, offlineFx.input, ev.x, evTimeSec, 0.85);
               lastGrainSec[ev.track] = evTimeSec;
             }
           }
@@ -1545,6 +1545,7 @@
     tracks.forEach(trk => {
       trk.canvas.addEventListener('pointerdown', (e) => {
         if (!trk.loaded) return;
+        ensureAudio();
         trk.canvas.setPointerCapture(e.pointerId);
         selectTrack(trk.index);
 
