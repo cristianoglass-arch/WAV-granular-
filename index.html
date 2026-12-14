@@ -26,31 +26,70 @@
     }
 
     header {
-      padding: 18px 20px 6px;
+      padding: 16px 20px 6px;
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-shrink: 0;
+      gap: 8px;
     }
 
     h1 {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: #000000;
       white-space: nowrap;
     }
 
+    .header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     #status-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #666666;
     }
 
     #status-label.active {
       color: #FF5500;
+    }
+
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid #000000;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    .help-btn .help-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FF5500;
+      flex-shrink: 0;
+    }
+
+    .help-btn:active {
+      transform: scale(0.94);
+      background: #000000;
+      color: #FFFFFF;
     }
 
     main {
@@ -103,7 +142,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 2px;
+      padding-bottom: 3px;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -112,7 +151,32 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      max-width: 82%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .track-remove {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: #FF5500;
+      color: #FFFFFF;
+      border: none;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.1s ease, opacity 0.12s ease;
+    }
+
+    .track-remove:active {
+      transform: scale(0.86);
+      opacity: 0.85;
     }
 
     .track-dot {
@@ -138,21 +202,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .track-remove {
-      font-size: 13px;
-      font-weight: 700;
-      color: #999999;
-      background: transparent;
-      border: none;
-      padding: 2px 8px;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .track-remove:active {
-      color: #FF5500;
     }
 
     .wave-canvas {
@@ -328,6 +377,120 @@
       text-align: center;
     }
 
+    /* Overlay How To Use */
+    .help-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      opacity: 1;
+      transition: opacity 0.16s ease;
+    }
+
+    .help-overlay.hidden {
+      display: none;
+      opacity: 0;
+    }
+
+    .help-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86vh;
+      background: #FFFFFF;
+      border: 1.5px solid #000000;
+      border-radius: 10px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    .help-card * {
+      touch-action: pan-y;
+    }
+
+    .help-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #EAEAEA;
+      padding-bottom: 10px;
+    }
+
+    .help-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+    }
+
+    .help-close-x {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: #FF5500;
+      color: #FFFFFF;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .help-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .help-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .help-item-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FF5500;
+    }
+
+    .help-item-desc {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #111111;
+    }
+
+    .help-got-it {
+      margin-top: 4px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 999px;
+      background: #FF5500;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .help-got-it:active {
+      opacity: 0.85;
+    }
+
     @media (min-width: 400px) {
       .controls-row { gap: 11px; }
       .circle-btn { width: 54px; height: 54px; font-size: 10px; }
@@ -338,7 +501,13 @@
 
   <header>
     <h1>W∆√E MODUL∆R</h1>
-    <span id="status-label">1 TRACK READY</span>
+    <div class="header-right">
+      <span id="status-label">1 TRACK READY</span>
+      <button class="help-btn" id="openHelpBtn" type="button">
+        <span class="help-dot"></span>
+        <span>HOW TO USE</span>
+      </button>
+    </div>
   </header>
 
   <main id="tracksContainer">
@@ -347,10 +516,10 @@
     <div class="track-lane first-visible selected" id="lane-0">
       <div class="track-header" data-track="0">
         <div class="track-info">
+          <button class="track-remove" type="button" data-remove="0" aria-label="Remove Track 1">×</button>
           <span class="track-dot"></span>
           <span class="track-name" id="name-0">TRK 01 · TECNOLOGIA</span>
         </div>
-        <button class="track-remove" type="button" data-remove="0" aria-label="Remove Track 1">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-0" data-track="0"></canvas>
     </div>
@@ -358,10 +527,10 @@
     <div class="track-lane hidden" id="lane-1">
       <div class="track-header" data-track="1">
         <div class="track-info">
+          <button class="track-remove" type="button" data-remove="1" aria-label="Remove Track 2">×</button>
           <span class="track-dot"></span>
           <span class="track-name" id="name-1">TRK 02 · EMPTY</span>
         </div>
-        <button class="track-remove" type="button" data-remove="1" aria-label="Remove Track 2">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-1" data-track="1"></canvas>
     </div>
@@ -369,10 +538,10 @@
     <div class="track-lane hidden" id="lane-2">
       <div class="track-header" data-track="2">
         <div class="track-info">
+          <button class="track-remove" type="button" data-remove="2" aria-label="Remove Track 3">×</button>
           <span class="track-dot"></span>
           <span class="track-name" id="name-2">TRK 03 · EMPTY</span>
         </div>
-        <button class="track-remove" type="button" data-remove="2" aria-label="Remove Track 3">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-2" data-track="2"></canvas>
     </div>
@@ -408,6 +577,50 @@
     <div class="hint">OPEN UP TO 3 SOUNDS · 2× TAP LISTEN = STOP · SAVE EXPORTS MIX</div>
   </footer>
 
+  <!-- How To Use Modal Overlay -->
+  <div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <div class="help-card-header">
+        <span class="help-card-title" id="helpTitle">HOW TO USE · W∆√E MODUL∆R</span>
+        <button class="help-close-x" id="closeHelpX" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="help-list">
+        <div class="help-item">
+          <span class="help-item-title">1 · GRANULAR TOUCH & MULTI-TOUCH</span>
+          <span class="help-item-desc">Touch and slide across any waveform to scrub audio grains in real time. Use multiple fingers to play up to 3 tracks simultaneously.</span>
+        </div>
+
+        <div class="help-item">
+          <span class="help-item-title">2 · OPEN & REMOVE TRACKS</span>
+          <span class="help-item-desc">Tap <strong>OPEN</strong> to load 1 to 3 audio files. Tap the orange <strong>×</strong> square before any track name to remove it.</span>
+        </div>
+
+        <div class="help-item">
+          <span class="help-item-title">3 · ZERO-GAP LOOP & OVERDUB</span>
+          <span class="help-item-desc">Tap <strong>LOOP</strong> (turns to ARMED), then touch the waves to record your gesture. Release to loop instantly. Tap <strong>DUB</strong> to layer more gestures, or <strong>CLEAR</strong> to reset.</span>
+        </div>
+
+        <div class="help-item">
+          <span class="help-item-title">4 · 15 LIVE DSP EFFECTS</span>
+          <span class="help-item-desc">Tap the effect name above the reactive black line to cycle through 15 processors (Filters, Delays, Reverbs, Chorus, Phaser, Bitcrusher, Fuzz, Auto-Wah) and drag the orange dot to adjust intensity.</span>
+        </div>
+
+        <div class="help-item">
+          <span class="help-item-title">5 · LISTEN & DOUBLE-TAP STOP</span>
+          <span class="help-item-desc">Tap <strong>LISTEN</strong> once to preview all loaded tracks together. Double-tap <strong>LISTEN</strong> quickly to stop all sound immediately.</span>
+        </div>
+
+        <div class="help-item">
+          <span class="help-item-title">6 · SAVE MIX (.WAV)</span>
+          <span class="help-item-desc">Tap <strong>SAVE</strong> to render and download your 3-track mix or recorded loop with the active DSP effect as a stereo .WAV file.</span>
+        </div>
+      </div>
+
+      <button class="help-got-it" id="closeHelpBtn" type="button">GOT IT</button>
+    </div>
+  </div>
+
   <script>
     const statusLabel = document.getElementById('status-label');
     const emptyState = document.getElementById('emptyState');
@@ -416,6 +629,11 @@
     const playFullBtn = document.getElementById('playFullBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const fileInput = document.getElementById('file-input');
+
+    const openHelpBtn = document.getElementById('openHelpBtn');
+    const helpOverlay = document.getElementById('helpOverlay');
+    const closeHelpX = document.getElementById('closeHelpX');
+    const closeHelpBtn = document.getElementById('closeHelpBtn');
 
     const fxToggleBtn = document.getElementById('fxToggleBtn');
     const fxName = document.getElementById('fxName');
@@ -433,6 +651,22 @@
     const BAR_COUNT = 84;
     const SELECTION_RADIUS = 0.095;
     let selectedTrack = 0;
+
+    // --- Modal How To Use ---
+    function openHelp() {
+      helpOverlay.classList.remove('hidden');
+    }
+
+    function closeHelp() {
+      helpOverlay.classList.add('hidden');
+    }
+
+    openHelpBtn.addEventListener('click', openHelp);
+    closeHelpX.addEventListener('click', closeHelp);
+    closeHelpBtn.addEventListener('click', closeHelp);
+    helpOverlay.addEventListener('click', (e) => {
+      if (e.target === helpOverlay) closeHelp();
+    });
 
     const tracks = [0, 1, 2].map(i => ({
       index: i,
@@ -965,6 +1199,9 @@
     });
 
     document.querySelectorAll('.track-remove').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const idx = Number(btn.dataset.remove);
@@ -1173,7 +1410,7 @@
         statusLabel.textContent = '0 TRACKS';
         statusLabel.classList.remove('active');
       } else {
-        statusLabel.textContent = count > 1 ? `${count} TRACKS READY` : '1 TRACK READY';
+        statusLabel.textContent = count > 1 ? `${count} TRACKS` : '1 TRACK';
         statusLabel.classList.remove('active');
       }
     }
