@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>W∆√E MODUL∆R — Granular Looper & FX</title>
+  <title>W∆√E MODUL∆R — 3-Track Granular Composer</title>
   <style>
     * {
       box-sizing: border-box;
@@ -26,7 +26,7 @@
     }
 
     header {
-      padding: 22px 22px 6px;
+      padding: 18px 20px 6px;
       display: flex;
       justify-content: space-between;
       align-items: baseline;
@@ -34,20 +34,17 @@
     }
 
     h1 {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: #000000;
-      max-width: 72%;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     #status-label {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: #666666;
     }
@@ -58,28 +55,103 @@
 
     main {
       flex: 1;
-      position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 0 22px;
+      padding: 4px 20px;
       min-height: 0;
+      gap: 6px;
     }
 
-    #waveCanvas {
+    .track-lane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-top: 1px dashed #E2E2E2;
+      padding-top: 5px;
+      position: relative;
+    }
+
+    .track-lane:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .track-lane.hidden {
+      display: none;
+    }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .track-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 82%;
+    }
+
+    .track-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #000000;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .track-lane.selected .track-dot {
+      background: #FF5500;
+      transform: scale(1.15);
+    }
+
+    .track-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-remove {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #999999;
+      background: transparent;
+      border: none;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .track-remove:active {
+      color: #FF5500;
+    }
+
+    .wave-canvas {
       width: 100%;
-      height: 100%;
-      max-height: 250px;
+      flex: 1;
+      min-height: 44px;
       display: block;
       cursor: ew-resize;
     }
 
     /* Seção de Efeito com Linha Sonora Reativa */
     .fx-section {
-      padding: 6px 22px 14px;
+      padding: 4px 20px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -95,7 +167,7 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      padding: 4px 0;
+      padding: 3px 0;
     }
 
     .fx-selector .dot {
@@ -112,7 +184,7 @@
     }
 
     .fx-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -120,7 +192,7 @@
     }
 
     .fx-val {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #FF5500;
@@ -129,7 +201,7 @@
     .slider-track {
       position: relative;
       width: 100%;
-      height: 44px;
+      height: 40px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -137,7 +209,7 @@
 
     #fxWaveCanvas {
       width: 100%;
-      height: 44px;
+      height: 40px;
       display: block;
       pointer-events: none;
     }
@@ -157,11 +229,11 @@
 
     /* Rodapé com 5 Botões Circulares em Degradê Laranja */
     footer {
-      padding: 6px 16px 24px;
+      padding: 4px 16px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       flex-shrink: 0;
     }
 
@@ -204,7 +276,6 @@
       pointer-events: none;
     }
 
-    /* Tonalidades de laranja do claro ao escuro */
     .tone-1 { background: #FF9436; } /* LOOP */
     .tone-2 { background: #FF6B00; } /* CLEAR */
     .tone-3 { background: #EA4C00; } /* LISTEN */
@@ -213,7 +284,7 @@
 
     .divider-line {
       width: 1px;
-      height: 44px;
+      height: 42px;
       background: #000000;
       margin: 0 4px;
       flex-shrink: 0;
@@ -234,7 +305,7 @@
     }
 
     .hint {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -251,12 +322,45 @@
 <body>
 
   <header>
-    <h1 id="track-title">W∆√E MODUL∆R</h1>
-    <span id="status-label">READY</span>
+    <h1>W∆√E MODUL∆R</h1>
+    <span id="status-label">1 TRACK READY</span>
   </header>
 
-  <main>
-    <canvas id="waveCanvas"></canvas>
+  <main id="tracksContainer">
+    <!-- Track 1 -->
+    <div class="track-lane selected" id="lane-0">
+      <div class="track-header" data-track="0">
+        <div class="track-info">
+          <span class="track-dot"></span>
+          <span class="track-name" id="name-0">TRK 01 · TECNOLOGIA</span>
+        </div>
+      </div>
+      <canvas class="wave-canvas" id="canvas-0" data-track="0"></canvas>
+    </div>
+
+    <!-- Track 2 -->
+    <div class="track-lane hidden" id="lane-1">
+      <div class="track-header" data-track="1">
+        <div class="track-info">
+          <span class="track-dot"></span>
+          <span class="track-name" id="name-1">TRK 02 · EMPTY</span>
+        </div>
+        <button class="track-remove" type="button" data-remove="1">×</button>
+      </div>
+      <canvas class="wave-canvas" id="canvas-1" data-track="1"></canvas>
+    </div>
+
+    <!-- Track 3 -->
+    <div class="track-lane hidden" id="lane-2">
+      <div class="track-header" data-track="2">
+        <div class="track-info">
+          <span class="track-dot"></span>
+          <span class="track-name" id="name-2">TRK 03 · EMPTY</span>
+        </div>
+        <button class="track-remove" type="button" data-remove="2">×</button>
+      </div>
+      <canvas class="wave-canvas" id="canvas-2" data-track="2"></canvas>
+    </div>
   </main>
 
   <section class="fx-section">
@@ -284,18 +388,12 @@
       <label for="file-input" class="circle-btn tone-4">OPEN</label>
       <button class="circle-btn tone-5" id="downloadBtn" type="button">SAVE</button>
 
-      <input type="file" id="file-input" accept="audio/*" />
+      <input type="file" id="file-input" accept="audio/*" multiple />
     </div>
-    <div class="hint">2× TAP LISTEN = STOP · SAVE EXPORTS LOOP WITH EFFECT</div>
+    <div class="hint">OPEN UP TO 3 SOUNDS · 2× TAP LISTEN = STOP · SAVE EXPORTS MIX</div>
   </footer>
 
   <script>
-    const canvas = document.getElementById('waveCanvas');
-    const ctx = canvas.getContext('2d');
-    const fxCanvas = document.getElementById('fxWaveCanvas');
-    const fxCtx = fxCanvas.getContext('2d');
-
-    const trackTitle = document.getElementById('track-title');
     const statusLabel = document.getElementById('status-label');
     const recBtn = document.getElementById('recBtn');
     const clearBtn = document.getElementById('clearBtn');
@@ -308,21 +406,36 @@
     const fxVal = document.getElementById('fxVal');
     const sliderTrack = document.getElementById('sliderTrack');
     const sliderKnob = document.getElementById('sliderKnob');
+    const fxCanvas = document.getElementById('fxWaveCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
 
     let audioCtx = null;
     let analyserNode = null;
     let analyserData = null;
-    let wordBuffer = null;
-    let waveformPeaks = [];
-    let isDefaultWord = true;
 
+    const MAX_TRACKS = 3;
     const BAR_COUNT = 84;
     const SELECTION_RADIUS = 0.095;
+    let selectedTrack = 0;
 
-    let isTouching = false;
-    let touchNormX = -1;
-    let smoothedNormX = -1;
-    let grainTimer = null;
+    // Estado independente das 3 faixas
+    const tracks = [0, 1, 2].map(i => ({
+      index: i,
+      loaded: i === 0,
+      name: i === 0 ? 'TECNOLOGIA' : '',
+      rawSamples: null,
+      buffer: null,
+      peaks: [],
+      laneEl: document.getElementById(`lane-${i}`),
+      nameEl: document.getElementById(`name-${i}`),
+      canvas: document.getElementById(`canvas-${i}`),
+      ctx: document.getElementById(`canvas-${i}`).getContext('2d'),
+      isTouching: false,
+      pointerId: null,
+      touchNormX: -1,
+      smoothedNormX: -1,
+      grainTimer: null
+    }));
 
     // Controle de sources ativas e duplo toque em LISTEN
     let activeSources = [];
@@ -330,17 +443,17 @@
     let lastPlayTapTime = 0;
     let singleTapTimer = null;
 
-    // Looper Zero-Gap: 'idle' | 'armed' | 'recording' | 'playing' | 'overdub_armed' | 'overdubbing'
+    // Looper Zero-Gap Multi-Track: 'idle' | 'armed' | 'recording' | 'playing' | 'overdub_armed' | 'overdubbing'
     let loopState = 'idle';
     let loopStartTime = 0;
     let loopDuration = 0;
-    let loopEvents = [];
-    let loopLastRecordTime = 0;
+    let loopEvents = []; // { time, track, x }
+    let loopLastRecordTime = [0, 0, 0];
     let loopPlaybackRaf = null;
     let loopPlaybackIndex = 0;
-    let lastLoopGrainTime = 0;
+    let lastLoopGrainTime = [0, 0, 0];
 
-    // 15 Efeitos DSP em Inglês
+    // 15 Efeitos DSP
     const EFFECTS = [
       '0 · BYPASS (VOLUME)',
       '1 · LOW-PASS FILTER',
@@ -363,7 +476,7 @@
     let fxAmount = 0.75;
     let fxNodes = null;
 
-    // --- 1. Síntese da palavra "tecnologia" ---
+    // --- 1. Síntese inicial da palavra "tecnologia" na TRK 01 ---
     function generateTecnologiaSamples(sampleRate) {
       const duration = 1.65;
       const length = Math.floor(sampleRate * duration);
@@ -435,7 +548,7 @@
     }
 
     function computePeaksFromFloatArray(data) {
-      const step = Math.floor(data.length / BAR_COUNT);
+      const step = Math.max(1, Math.floor(data.length / BAR_COUNT));
       const peaks = [];
       let maxPeak = 0.001;
 
@@ -450,11 +563,12 @@
         if (sum > maxPeak) maxPeak = sum;
       }
 
-      waveformPeaks = peaks.map(p => Math.max(0.06, p / maxPeak));
+      return peaks.map(p => Math.max(0.06, p / maxPeak));
     }
 
     const initialSamples = generateTecnologiaSamples(44100);
-    computePeaksFromFloatArray(initialSamples);
+    tracks[0].rawSamples = initialSamples;
+    tracks[0].peaks = computePeaksFromFloatArray(initialSamples);
 
     // --- 2. Cadeia de Efeitos DSP + AnalyserNode ---
     function createImpulseResponse(ctx, duration, decay) {
@@ -717,8 +831,13 @@
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
-        wordBuffer = audioCtx.createBuffer(1, initialSamples.length, 44100);
-        wordBuffer.getChannelData(0).set(initialSamples);
+
+        tracks.forEach(trk => {
+          if (trk.loaded && !trk.buffer && trk.rawSamples) {
+            trk.buffer = audioCtx.createBuffer(1, trk.rawSamples.length, 44100);
+            trk.buffer.getChannelData(0).set(trk.rawSamples);
+          }
+        });
 
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
@@ -769,17 +888,69 @@
       setSliderFromClientX(e.clientX);
     });
 
-    sliderTrack.addEventListener('pointerup', () => {
-      isDraggingSlider = false;
-    });
-
-    sliderTrack.addEventListener('pointercancel', () => {
-      isDraggingSlider = false;
-    });
+    sliderTrack.addEventListener('pointerup', () => { isDraggingSlider = false; });
+    sliderTrack.addEventListener('pointercancel', () => { isDraggingSlider = false; });
 
     updateSliderUI();
 
-    // --- 4. Motor Granular ---
+    // --- 4. Gerenciamento das 3 Faixas ---
+    function selectTrack(idx) {
+      if (!tracks[idx] || !tracks[idx].loaded) return;
+      selectedTrack = idx;
+      tracks.forEach((t, i) => {
+        t.laneEl.classList.toggle('selected', i === selectedTrack);
+      });
+    }
+
+    function refreshLanesLayout() {
+      let loadedCount = 0;
+      tracks.forEach((t, i) => {
+        if (t.loaded) {
+          t.laneEl.classList.remove('hidden');
+          const prefix = `TRK 0${i + 1} · `;
+          t.nameEl.textContent = prefix + (t.name || 'AUDIO');
+          loadedCount++;
+        } else {
+          t.laneEl.classList.add('hidden');
+        }
+      });
+
+      if (!tracks[selectedTrack].loaded) {
+        const firstLoaded = tracks.findIndex(t => t.loaded);
+        if (firstLoaded >= 0) selectTrack(firstLoaded);
+      } else {
+        selectTrack(selectedTrack);
+      }
+
+      resizeCanvases();
+      updateStatusDisplay(loadedCount);
+    }
+
+    document.querySelectorAll('.track-header').forEach(hdr => {
+      hdr.addEventListener('click', (e) => {
+        if (e.target.closest('.track-remove')) return;
+        const idx = Number(hdr.dataset.track);
+        selectTrack(idx);
+      });
+    });
+
+    document.querySelectorAll('.track-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.remove);
+        const trk = tracks[idx];
+        stopTrackScrubbing(trk);
+        trk.loaded = false;
+        trk.buffer = null;
+        trk.rawSamples = null;
+        trk.peaks = [];
+        trk.smoothedNormX = -1;
+        loopEvents = loopEvents.filter(ev => ev.track !== idx);
+        refreshLanesLayout();
+      });
+    });
+
+    // --- 5. Motor Granular Multi-Track ---
     function trackSource(src) {
       activeSources.push(src);
       src.onended = () => {
@@ -798,7 +969,7 @@
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(0.9 * gainScale, startTime + grainDur * 0.35);
+      gain.gain.linearRampToValueAtTime(0.88 * gainScale, startTime + grainDur * 0.35);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + grainDur);
 
       source.connect(gain);
@@ -808,50 +979,52 @@
       return source;
     }
 
-    function triggerGrain(normPos, gainScale = 1.0) {
-      if (!audioCtx || !wordBuffer || !fxNodes) return;
-      const src = triggerGrainOnContext(audioCtx, wordBuffer, fxNodes.input, normPos, audioCtx.currentTime, gainScale);
+    function triggerGrain(trackIdx, normPos, gainScale = 1.0) {
+      const trk = tracks[trackIdx];
+      if (!audioCtx || !trk || !trk.loaded || !trk.buffer || !fxNodes) return;
+      const src = triggerGrainOnContext(audioCtx, trk.buffer, fxNodes.input, normPos, audioCtx.currentTime, gainScale);
       trackSource(src);
     }
 
-    function startScrubbing() {
+    function startTrackScrubbing(trk) {
       ensureAudio();
-      if (grainTimer) clearInterval(grainTimer);
+      if (trk.grainTimer) clearInterval(trk.grainTimer);
 
-      triggerGrain(smoothedNormX);
-      recordGesturePoint(smoothedNormX);
+      triggerGrain(trk.index, trk.smoothedNormX);
+      recordGesturePoint(trk.index, trk.smoothedNormX);
 
-      grainTimer = setInterval(() => {
-        if (!isTouching) return;
-        smoothedNormX += (touchNormX - smoothedNormX) * 0.35;
-        triggerGrain(smoothedNormX);
-        recordGesturePoint(smoothedNormX);
+      trk.grainTimer = setInterval(() => {
+        if (!trk.isTouching) return;
+        trk.smoothedNormX += (trk.touchNormX - trk.smoothedNormX) * 0.35;
+        triggerGrain(trk.index, trk.smoothedNormX);
+        recordGesturePoint(trk.index, trk.smoothedNormX);
       }, 65);
     }
 
-    function stopScrubbing() {
-      isTouching = false;
-      touchNormX = -1;
-      if (grainTimer) {
-        clearInterval(grainTimer);
-        grainTimer = null;
+    function stopTrackScrubbing(trk) {
+      trk.isTouching = false;
+      trk.pointerId = null;
+      trk.touchNormX = -1;
+      if (trk.grainTimer) {
+        clearInterval(trk.grainTimer);
+        trk.grainTimer = null;
       }
       updateStatusDisplay();
     }
 
-    // --- 5. Looper Zero-Gap ---
-    function recordGesturePoint(x) {
+    // --- 6. Looper Zero-Gap Multi-Track ---
+    function recordGesturePoint(trackIdx, x) {
       if (loopState !== 'recording' && loopState !== 'overdubbing') return;
       const now = performance.now();
-      if (now - loopLastRecordTime < 45) return;
-      loopLastRecordTime = now;
+      if (now - loopLastRecordTime[trackIdx] < 45) return;
+      loopLastRecordTime[trackIdx] = now;
 
       let relTime = now - loopStartTime;
       if (loopState === 'overdubbing' && loopDuration > 0) {
         relTime = relTime % loopDuration;
       }
 
-      loopEvents.push({ time: relTime, x });
+      loopEvents.push({ time: relTime, track: trackIdx, x });
       if (loopState === 'overdubbing') {
         loopEvents.sort((a, b) => a.time - b.time);
       }
@@ -874,24 +1047,28 @@
         }
 
         const currentLoopTime = now - loopStartTime;
-        let activePlaybackX = -1;
+        const activeXPerTrack = [-1, -1, -1];
 
         while (
           loopPlaybackIndex < loopEvents.length &&
           loopEvents[loopPlaybackIndex].time <= currentLoopTime
         ) {
           const ev = loopEvents[loopPlaybackIndex];
-          activePlaybackX = ev.x;
-          if (now - lastLoopGrainTime > 52) {
-            triggerGrain(ev.x, 0.85);
-            lastLoopGrainTime = now;
+          if (tracks[ev.track] && tracks[ev.track].loaded) {
+            activeXPerTrack[ev.track] = ev.x;
+            if (now - lastLoopGrainTime[ev.track] > 52) {
+              triggerGrain(ev.track, ev.x, 0.82);
+              lastLoopGrainTime[ev.track] = now;
+            }
           }
           loopPlaybackIndex++;
         }
 
-        if (!isTouching && activePlaybackX >= 0) {
-          smoothedNormX = activePlaybackX;
-        }
+        tracks.forEach((trk, idx) => {
+          if (!trk.isTouching && activeXPerTrack[idx] >= 0) {
+            trk.smoothedNormX = activeXPerTrack[idx];
+          }
+        });
 
         loopPlaybackRaf = requestAnimationFrame(tick);
       }
@@ -932,19 +1109,22 @@
       loopState = 'idle';
       loopEvents = [];
       loopDuration = 0;
-      if (!isTouching) smoothedNormX = -1;
+      tracks.forEach(t => { if (!t.isTouching) t.smoothedNormX = -1; });
       recBtn.textContent = 'LOOP';
       recBtn.className = 'circle-btn tone-1';
       clearBtn.classList.add('disabled');
       updateStatusDisplay();
     });
 
-    function updateStatusDisplay() {
+    function updateStatusDisplay(forcedCount) {
+      const count = forcedCount !== undefined ? forcedCount : tracks.filter(t => t.loaded).length;
+      const anyTouching = tracks.some(t => t.isTouching);
+
       if (loopState === 'armed') {
         statusLabel.textContent = 'ARMED';
         statusLabel.classList.add('active');
       } else if (loopState === 'recording') {
-        statusLabel.textContent = 'REC';
+        statusLabel.textContent = 'REC MIX';
         statusLabel.classList.add('active');
       } else if (loopState === 'overdub_armed') {
         statusLabel.textContent = 'DUB ARMED';
@@ -955,40 +1135,58 @@
       } else if (loopState === 'playing') {
         statusLabel.textContent = `LOOP ${(loopDuration / 1000).toFixed(1)}S`;
         statusLabel.classList.add('active');
-      } else if (isTouching) {
+      } else if (anyTouching) {
         statusLabel.textContent = 'PLAYING';
         statusLabel.classList.add('active');
       } else {
-        statusLabel.textContent = 'READY';
+        statusLabel.textContent = count > 1 ? `${count} TRACKS READY` : '1 TRACK READY';
         statusLabel.classList.remove('active');
       }
     }
 
-    // --- 6. Open External Audio ---
+    // --- 7. Open Up To 3 Sounds ---
     fileInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []).slice(0, MAX_TRACKS);
+      if (files.length === 0) return;
 
       ensureAudio();
       statusLabel.textContent = 'LOADING';
+      statusLabel.classList.add('active');
 
       try {
-        const arrayBuffer = await file.arrayBuffer();
-        const decoded = await audioCtx.decodeAudioData(arrayBuffer);
-        wordBuffer = decoded;
-        isDefaultWord = false;
-        computePeaksFromFloatArray(wordBuffer.getChannelData(0));
-        clearBtn.click();
+        for (let fIdx = 0; fIdx < files.length; fIdx++) {
+          const file = files[fIdx];
+          const arrayBuffer = await file.arrayBuffer();
+          const decoded = await audioCtx.decodeAudioData(arrayBuffer);
 
-        const cleanName = file.name.replace(/\.[^/.]+$/, '').toUpperCase();
-        trackTitle.textContent = cleanName;
-        statusLabel.textContent = 'READY';
+          let targetSlot = -1;
+          if (files.length > 1) {
+            targetSlot = fIdx;
+          } else {
+            const emptySlot = tracks.findIndex(t => !t.loaded);
+            targetSlot = emptySlot !== -1 ? emptySlot : selectedTrack;
+          }
+
+          const trk = tracks[targetSlot];
+          trk.buffer = decoded;
+          trk.rawSamples = decoded.getChannelData(0);
+          trk.peaks = computePeaksFromFloatArray(trk.rawSamples);
+          trk.name = file.name.replace(/\.[^/.]+$/, '').toUpperCase();
+          trk.loaded = true;
+          trk.smoothedNormX = -1;
+          selectedTrack = targetSlot;
+        }
+
+        clearBtn.click();
+        refreshLanesLayout();
       } catch (err) {
-        statusLabel.textContent = 'ERROR';
+        statusLabel.textContent = 'LOAD ERROR';
+      } finally {
+        fileInput.value = '';
       }
     });
 
-    // --- 7. Listen / 2x Tap = Stop ---
+    // --- 8. Listen / 2x Tap = Stop ---
     function stopAllAudio() {
       if (fullPlayAnimId) {
         cancelAnimationFrame(fullPlayAnimId);
@@ -998,10 +1196,14 @@
         cancelAnimationFrame(loopPlaybackRaf);
         loopPlaybackRaf = null;
       }
-      if (grainTimer) {
-        clearInterval(grainTimer);
-        grainTimer = null;
-      }
+      tracks.forEach(trk => {
+        if (trk.grainTimer) {
+          clearInterval(trk.grainTimer);
+          trk.grainTimer = null;
+        }
+        trk.isTouching = false;
+        trk.smoothedNormX = -1;
+      });
       activeSources.forEach(src => {
         try { src.stop(); } catch (e) {}
       });
@@ -1016,30 +1218,44 @@
         clearBtn.classList.add('disabled');
       }
 
-      isTouching = false;
-      smoothedNormX = -1;
       statusLabel.textContent = 'STOPPED';
       statusLabel.classList.remove('active');
     }
 
-    function playFullAudio() {
+    function playSelectedOrAllAudio() {
       ensureAudio();
-      const source = audioCtx.createBufferSource();
-      source.buffer = wordBuffer;
-      source.connect(fxNodes.input);
-      source.start();
-      trackSource(source);
+      const loadedTracks = tracks.filter(t => t.loaded && t.buffer);
+      if (loadedTracks.length === 0) return;
+
+      let maxDurMs = 0;
+      loadedTracks.forEach(trk => {
+        const source = audioCtx.createBufferSource();
+        source.buffer = trk.buffer;
+        source.connect(fxNodes.input);
+        source.start();
+        trackSource(source);
+        maxDurMs = Math.max(maxDurMs, trk.buffer.duration * 1000);
+      });
 
       const startTime = performance.now();
-      const durMs = wordBuffer.duration * 1000;
-
       function animateSweep(now) {
-        const progress = (now - startTime) / durMs;
-        if (progress <= 1 && !isTouching && loopState === 'idle') {
-          smoothedNormX = progress;
+        const elapsed = now - startTime;
+        let stillRunning = false;
+
+        loadedTracks.forEach(trk => {
+          const durMs = trk.buffer.duration * 1000;
+          const progress = elapsed / durMs;
+          if (progress <= 1 && !trk.isTouching && loopState === 'idle') {
+            trk.smoothedNormX = progress;
+            stillRunning = true;
+          } else if (!trk.isTouching && loopState === 'idle') {
+            trk.smoothedNormX = -1;
+          }
+        });
+
+        if (stillRunning) {
           fullPlayAnimId = requestAnimationFrame(animateSweep);
-        } else if (!isTouching && loopState === 'idle') {
-          smoothedNormX = -1;
+        } else {
           fullPlayAnimId = null;
         }
       }
@@ -1069,12 +1285,12 @@
 
       singleTapTimer = setTimeout(() => {
         playFullBtn.textContent = 'LISTEN';
-        playFullAudio();
+        playSelectedOrAllAudio();
         singleTapTimer = null;
       }, 240);
     });
 
-    // --- 8. Save WAV Export ---
+    // --- 9. Save WAV Export (Mixagem das 3 Faixas + Efeito) ---
     function audioBufferToWavBlob(buffer) {
       const numChannels = buffer.numberOfChannels;
       const sampleRate = buffer.sampleRate;
@@ -1135,7 +1351,10 @@
       try {
         const sampleRate = 44100;
         const hasLoop = loopEvents.length > 0 && loopDuration > 0;
-        const renderDur = hasLoop ? (loopDuration / 1000) + 0.8 : wordBuffer.duration + 0.6;
+        const loadedTracks = tracks.filter(t => t.loaded && t.buffer);
+        const maxTrackDur = loadedTracks.reduce((m, t) => Math.max(m, t.buffer.duration), 1.65);
+
+        const renderDur = hasLoop ? (loopDuration / 1000) + 0.8 : maxTrackDur + 0.6;
         const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(
           2,
           Math.ceil(sampleRate * renderDur),
@@ -1145,33 +1364,34 @@
         const offlineFx = buildFxGraph(offlineCtx, currentFxIndex, fxAmount, offlineCtx.destination);
 
         if (hasLoop) {
-          let lastGrainSec = -1;
+          const lastGrainSec = [-1, -1, -1];
           for (let i = 0; i < loopEvents.length; i++) {
-            const evTimeSec = loopEvents[i].time / 1000;
-            if (evTimeSec - lastGrainSec >= 0.048) {
-              triggerGrainOnContext(offlineCtx, wordBuffer, offlineFx.input, loopEvents[i].x, evTimeSec, 0.85);
-              lastGrainSec = evTimeSec;
+            const ev = loopEvents[i];
+            const trk = tracks[ev.track];
+            if (!trk || !trk.loaded || !trk.buffer) continue;
+            const evTimeSec = ev.time / 1000;
+            if (evTimeSec - lastGrainSec[ev.track] >= 0.048) {
+              triggerGrainOnContext(offlineCtx, trk.buffer, offlineFx.input, ev.x, evTimeSec, 0.82);
+              lastGrainSec[ev.track] = evTimeSec;
             }
           }
         } else {
-          const src = offlineCtx.createBufferSource();
-          src.buffer = wordBuffer;
-          src.connect(offlineFx.input);
-          src.start(0);
+          loadedTracks.forEach(trk => {
+            const src = offlineCtx.createBufferSource();
+            src.buffer = trk.buffer;
+            src.connect(offlineFx.input);
+            src.start(0);
+          });
         }
 
         const renderedBuffer = await offlineCtx.startRendering();
         const wavBlob = audioBufferToWavBlob(renderedBuffer);
         const url = URL.createObjectURL(wavBlob);
 
-        const safeName = isDefaultWord
-          ? 'wave_modular_fx'
-          : (trackTitle.textContent || 'wave_modular').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
-
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = url;
-        a.download = `${safeName}.wav`;
+        a.download = `wave_modular_mix.wav`;
         document.body.appendChild(a);
         a.click();
 
@@ -1194,71 +1414,84 @@
       }
     });
 
-    // --- 9. Desenho da Onda Principal e da Linha de Efeito Vibrante ---
+    // --- 10. Desenho das Ondas e Linha de Efeito Vibrante ---
     function resizeCanvases() {
       const dpr = window.devicePixelRatio || 1;
 
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tracks.forEach(trk => {
+        if (!trk.loaded) return;
+        const rect = trk.canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          trk.canvas.width = rect.width * dpr;
+          trk.canvas.height = rect.height * dpr;
+          trk.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      });
 
       const fxRect = fxCanvas.getBoundingClientRect();
-      fxCanvas.width = fxRect.width * dpr;
-      fxCanvas.height = fxRect.height * dpr;
-      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (fxRect.width > 0 && fxRect.height > 0) {
+        fxCanvas.width = fxRect.width * dpr;
+        fxCanvas.height = fxRect.height * dpr;
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     }
 
-    function drawMainWave() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+    function drawTrackWave(trk) {
+      if (!trk.loaded) return;
+      const width = trk.canvas.clientWidth;
+      const height = trk.canvas.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      const c = trk.ctx;
       const centerY = height / 2;
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, width, height);
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(0, 0, width, height);
 
-      const totalBars = waveformPeaks.length;
+      const peaks = trk.peaks;
+      const totalBars = peaks.length;
       const slotWidth = width / totalBars;
       const barWidth = Math.max(2, slotWidth * 0.54);
-      const maxBarHeight = height * 0.82;
+      const maxBarHeight = height * 0.84;
 
-      const hasCursor = smoothedNormX >= 0;
+      const hasCursor = trk.smoothedNormX >= 0;
 
       if (hasCursor) {
-        const selStartX = Math.max(0, (smoothedNormX - SELECTION_RADIUS) * width);
-        const selEndX = Math.min(width, (smoothedNormX + SELECTION_RADIUS) * width);
-        ctx.fillStyle = 'rgba(255, 85, 0, 0.12)';
-        ctx.fillRect(selStartX, 0, selEndX - selStartX, height);
+        const selStartX = Math.max(0, (trk.smoothedNormX - SELECTION_RADIUS) * width);
+        const selEndX = Math.min(width, (trk.smoothedNormX + SELECTION_RADIUS) * width);
+        c.fillStyle = 'rgba(255, 85, 0, 0.14)';
+        c.fillRect(selStartX, 0, selEndX - selStartX, height);
       }
 
       for (let i = 0; i < totalBars; i++) {
         const barNormX = (i + 0.5) / totalBars;
         const x = i * slotWidth + (slotWidth - barWidth) / 2;
-        const barH = waveformPeaks[i] * maxBarHeight;
+        const barH = peaks[i] * maxBarHeight;
         const y = centerY - barH / 2;
 
-        const isHighlighted = hasCursor && Math.abs(barNormX - smoothedNormX) <= SELECTION_RADIUS;
+        const isHighlighted = hasCursor && Math.abs(barNormX - trk.smoothedNormX) <= SELECTION_RADIUS;
 
-        ctx.fillStyle = isHighlighted ? '#FF5500' : '#000000';
-        ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barH, barWidth / 2);
-        ctx.fill();
+        c.fillStyle = isHighlighted ? '#FF5500' : '#000000';
+        c.beginPath();
+        c.roundRect(x, y, barWidth, barH, barWidth / 2);
+        c.fill();
       }
 
       if (hasCursor) {
-        const cursorX = smoothedNormX * width;
-        ctx.strokeStyle = '#FF5500';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cursorX, 8);
-        ctx.lineTo(cursorX, height - 8);
-        ctx.stroke();
+        const cursorX = trk.smoothedNormX * width;
+        c.strokeStyle = '#FF5500';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(cursorX, 4);
+        c.lineTo(cursorX, height - 4);
+        c.stroke();
       }
     }
 
     function drawReactiveFxLine() {
       const width = fxCanvas.clientWidth;
       const height = fxCanvas.clientHeight;
+      if (width === 0 || height === 0) return;
       const centerY = height / 2;
 
       fxCtx.clearRect(0, 0, width, height);
@@ -1277,8 +1510,6 @@
       for (let i = 0; i <= points; i++) {
         const normX = i / points;
         const x = normX * width;
-
-        // Envelope suave nas pontas para a linha ancorar limpa nas extremidades
         const edgeFade = Math.sin(Math.PI * normX);
         let waveOffset = 0;
 
@@ -1300,83 +1531,95 @@
     }
 
     function animate() {
-      drawMainWave();
+      tracks.forEach(drawTrackWave);
       drawReactiveFxLine();
       requestAnimationFrame(animate);
     }
 
-    // --- 10. Touch Events ---
-    function getNormalizedX(clientX) {
-      const rect = canvas.getBoundingClientRect();
+    // --- 11. Multitoque nas Ondas ---
+    function getNormalizedX(canvasEl, clientX) {
+      const rect = canvasEl.getBoundingClientRect();
       return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      isTouching = true;
-      touchNormX = getNormalizedX(e.clientX);
-      smoothedNormX = touchNormX;
+    tracks.forEach(trk => {
+      trk.canvas.addEventListener('pointerdown', (e) => {
+        if (!trk.loaded) return;
+        trk.canvas.setPointerCapture(e.pointerId);
+        selectTrack(trk.index);
 
-      if (loopState === 'armed') {
-        loopEvents = [];
-        loopStartTime = performance.now();
-        loopLastRecordTime = 0;
-        loopState = 'recording';
-        recBtn.textContent = 'REC';
-        recBtn.className = 'circle-btn tone-1 recording';
-      } else if (loopState === 'overdub_armed') {
-        loopLastRecordTime = 0;
-        loopState = 'overdubbing';
-        recBtn.textContent = 'DUB';
-        recBtn.className = 'circle-btn tone-1 recording';
-      }
+        trk.isTouching = true;
+        trk.pointerId = e.pointerId;
+        trk.touchNormX = getNormalizedX(trk.canvas, e.clientX);
+        trk.smoothedNormX = trk.touchNormX;
 
-      startScrubbing();
-      updateStatusDisplay();
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (!isTouching) return;
-      touchNormX = getNormalizedX(e.clientX);
-    });
-
-    function handleRelease() {
-      if (!isTouching) return;
-      stopScrubbing();
-
-      if (loopState === 'recording') {
-        const measured = performance.now() - loopStartTime;
-        if (measured < 150 || loopEvents.length === 0) {
-          loopState = 'idle';
+        if (loopState === 'armed') {
           loopEvents = [];
-          loopDuration = 0;
-          recBtn.textContent = 'LOOP';
-          recBtn.className = 'circle-btn tone-1';
-          clearBtn.classList.add('disabled');
-          smoothedNormX = -1;
-        } else {
-          loopDuration = measured;
-          loopState = 'playing';
+          loopStartTime = performance.now();
+          loopLastRecordTime = [0, 0, 0];
+          loopState = 'recording';
+          recBtn.textContent = 'REC';
+          recBtn.className = 'circle-btn tone-1 recording';
+        } else if (loopState === 'overdub_armed') {
+          loopLastRecordTime = [0, 0, 0];
+          loopState = 'overdubbing';
           recBtn.textContent = 'DUB';
-          recBtn.className = 'circle-btn tone-1';
-          startLoopPlayback();
+          recBtn.className = 'circle-btn tone-1 recording';
         }
-      } else if (loopState === 'overdubbing') {
-        loopState = 'playing';
-        recBtn.textContent = 'DUB';
-        recBtn.className = 'circle-btn tone-1';
-      } else if (loopState === 'idle') {
-        smoothedNormX = -1;
+
+        startTrackScrubbing(trk);
+        updateStatusDisplay();
+      });
+
+      trk.canvas.addEventListener('pointermove', (e) => {
+        if (!trk.isTouching || trk.pointerId !== e.pointerId) return;
+        trk.touchNormX = getNormalizedX(trk.canvas, e.clientX);
+      });
+
+      function handleTrackRelease(e) {
+        if (!trk.isTouching || trk.pointerId !== e.pointerId) return;
+        stopTrackScrubbing(trk);
+
+        const stillTouchingAny = tracks.some(t => t.isTouching);
+
+        if (!stillTouchingAny) {
+          if (loopState === 'recording') {
+            const measured = performance.now() - loopStartTime;
+            if (measured < 150 || loopEvents.length === 0) {
+              loopState = 'idle';
+              loopEvents = [];
+              loopDuration = 0;
+              recBtn.textContent = 'LOOP';
+              recBtn.className = 'circle-btn tone-1';
+              clearBtn.classList.add('disabled');
+              tracks.forEach(t => { t.smoothedNormX = -1; });
+            } else {
+              loopDuration = measured;
+              loopState = 'playing';
+              recBtn.textContent = 'DUB';
+              recBtn.className = 'circle-btn tone-1';
+              startLoopPlayback();
+            }
+          } else if (loopState === 'overdubbing') {
+            loopState = 'playing';
+            recBtn.textContent = 'DUB';
+            recBtn.className = 'circle-btn tone-1';
+          } else if (loopState === 'idle') {
+            trk.smoothedNormX = -1;
+          }
+        } else if (loopState === 'idle') {
+          trk.smoothedNormX = -1;
+        }
+
+        updateStatusDisplay();
       }
 
-      updateStatusDisplay();
-    }
-
-    canvas.addEventListener('pointerup', handleRelease);
-    canvas.addEventListener('pointercancel', handleRelease);
+      trk.canvas.addEventListener('pointerup', handleTrackRelease);
+      trk.canvas.addEventListener('pointercancel', handleTrackRelease);
+    });
 
     window.addEventListener('resize', resizeCanvases);
-    resizeCanvases();
+    refreshLanesLayout();
     animate();
   </script>
 </body>
