@@ -63,6 +63,23 @@
       gap: 6px;
     }
 
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #AAAAAA;
+      text-align: center;
+    }
+
+    .empty-state.hidden {
+      display: none;
+    }
+
     .track-lane {
       flex: 1;
       display: flex;
@@ -73,7 +90,7 @@
       position: relative;
     }
 
-    .track-lane:first-child {
+    .track-lane.first-visible {
       border-top: none;
       padding-top: 0;
     }
@@ -124,13 +141,14 @@
     }
 
     .track-remove {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #999999;
       background: transparent;
       border: none;
       padding: 2px 8px;
       cursor: pointer;
+      line-height: 1;
     }
 
     .track-remove:active {
@@ -324,12 +342,15 @@
   </header>
 
   <main id="tracksContainer">
-    <div class="track-lane selected" id="lane-0">
+    <div class="empty-state hidden" id="emptyState">NO TRACKS · TAP OPEN TO LOAD UP TO 3 SOUNDS</div>
+
+    <div class="track-lane first-visible selected" id="lane-0">
       <div class="track-header" data-track="0">
         <div class="track-info">
           <span class="track-dot"></span>
           <span class="track-name" id="name-0">TRK 01 · TECNOLOGIA</span>
         </div>
+        <button class="track-remove" type="button" data-remove="0" aria-label="Remove Track 1">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-0" data-track="0"></canvas>
     </div>
@@ -340,7 +361,7 @@
           <span class="track-dot"></span>
           <span class="track-name" id="name-1">TRK 02 · EMPTY</span>
         </div>
-        <button class="track-remove" type="button" data-remove="1">×</button>
+        <button class="track-remove" type="button" data-remove="1" aria-label="Remove Track 2">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-1" data-track="1"></canvas>
     </div>
@@ -351,7 +372,7 @@
           <span class="track-dot"></span>
           <span class="track-name" id="name-2">TRK 03 · EMPTY</span>
         </div>
-        <button class="track-remove" type="button" data-remove="2">×</button>
+        <button class="track-remove" type="button" data-remove="2" aria-label="Remove Track 3">×</button>
       </div>
       <canvas class="wave-canvas" id="canvas-2" data-track="2"></canvas>
     </div>
@@ -389,6 +410,7 @@
 
   <script>
     const statusLabel = document.getElementById('status-label');
+    const emptyState = document.getElementById('emptyState');
     const recBtn = document.getElementById('recBtn');
     const clearBtn = document.getElementById('clearBtn');
     const playFullBtn = document.getElementById('playFullBtn');
@@ -559,7 +581,7 @@
     const previewSamples = generateTecnologiaSamples(44100);
     tracks[0].peaks = computePeaksFromFloatArray(previewSamples);
 
-    // --- 2. Cadeia de Efeitos DSP Segura para Mobile ---
+    // --- 2. Cadeia de Efeitos DSP ---
     function createImpulseResponse(ctx, duration, decay) {
       const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
       const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -657,11 +679,9 @@
 
       const coreOut = phaserFilters[3];
 
-      // Dry
       coreOut.connect(dryGain);
       dryGain.connect(tremoloGain);
 
-      // Delay Estéreo / Fita (sem ChannelMerger problemático)
       coreOut.connect(delayL);
       coreOut.connect(delayR);
       delayL.connect(tapeFilter);
@@ -672,11 +692,9 @@
       delayL.connect(wetGain);
       delayR.connect(wetGain);
 
-      // Reverb
       coreOut.connect(convolver);
       convolver.connect(wetGain);
 
-      // Chorus / Flanger
       coreOut.connect(modDelay);
       modDelay.connect(modFb);
       modFb.connect(modDelay);
@@ -823,12 +841,13 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
 
-        // Gera o som inicial usando a taxa de amostragem nativa do aparelho (44.1kHz ou 48kHz)
-        const nativeSamples = generateTecnologiaSamples(audioCtx.sampleRate);
-        tracks[0].rawSamples = nativeSamples;
-        tracks[0].buffer = audioCtx.createBuffer(1, nativeSamples.length, audioCtx.sampleRate);
-        tracks[0].buffer.getChannelData(0).set(nativeSamples);
-        tracks[0].peaks = computePeaksFromFloatArray(nativeSamples);
+        if (tracks[0].loaded && !tracks[0].buffer) {
+          const nativeSamples = generateTecnologiaSamples(audioCtx.sampleRate);
+          tracks[0].rawSamples = nativeSamples;
+          tracks[0].buffer = audioCtx.createBuffer(1, nativeSamples.length, audioCtx.sampleRate);
+          tracks[0].buffer.getChannelData(0).set(nativeSamples);
+          tracks[0].peaks = computePeaksFromFloatArray(nativeSamples);
+        }
 
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
@@ -843,7 +862,6 @@
         audioCtx.resume();
       }
 
-      // Desbloqueio obrigatório de áudio no Android/iOS no gesto do usuário
       try {
         const silentBuf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
         const silentSrc = audioCtx.createBufferSource();
@@ -905,9 +923,16 @@
 
     function refreshLanesLayout() {
       let loadedCount = 0;
+      let foundFirst = false;
+
       tracks.forEach((t, i) => {
+        t.laneEl.classList.remove('first-visible');
         if (t.loaded) {
           t.laneEl.classList.remove('hidden');
+          if (!foundFirst) {
+            t.laneEl.classList.add('first-visible');
+            foundFirst = true;
+          }
           const prefix = `TRK 0${i + 1} · `;
           t.nameEl.textContent = prefix + (t.name || 'AUDIO');
           loadedCount++;
@@ -916,11 +941,15 @@
         }
       });
 
-      if (!tracks[selectedTrack].loaded) {
-        const firstLoaded = tracks.findIndex(t => t.loaded);
-        if (firstLoaded >= 0) selectTrack(firstLoaded);
-      } else {
-        selectTrack(selectedTrack);
+      emptyState.classList.toggle('hidden', loadedCount > 0);
+
+      if (loadedCount > 0) {
+        if (!tracks[selectedTrack].loaded) {
+          const firstLoaded = tracks.findIndex(t => t.loaded);
+          if (firstLoaded >= 0) selectTrack(firstLoaded);
+        } else {
+          selectTrack(selectedTrack);
+        }
       }
 
       resizeCanvases();
@@ -945,6 +974,7 @@
         trk.buffer = null;
         trk.rawSamples = null;
         trk.peaks = [];
+        trk.name = '';
         trk.smoothedNormX = -1;
         loopEvents = loopEvents.filter(ev => ev.track !== idx);
         refreshLanesLayout();
@@ -1139,6 +1169,9 @@
       } else if (anyTouching) {
         statusLabel.textContent = 'PLAYING';
         statusLabel.classList.add('active');
+      } else if (count === 0) {
+        statusLabel.textContent = '0 TRACKS';
+        statusLabel.classList.remove('active');
       } else {
         statusLabel.textContent = count > 1 ? `${count} TRACKS READY` : '1 TRACK READY';
         statusLabel.classList.remove('active');
@@ -1161,11 +1194,13 @@
           const decoded = await audioCtx.decodeAudioData(arrayBuffer);
 
           let targetSlot = -1;
-          if (files.length > 1) {
+          const emptySlot = tracks.findIndex(t => !t.loaded);
+          if (emptySlot !== -1) {
+            targetSlot = emptySlot;
+          } else if (files.length > 1) {
             targetSlot = fIdx;
           } else {
-            const emptySlot = tracks.findIndex(t => !t.loaded);
-            targetSlot = emptySlot !== -1 ? emptySlot : selectedTrack;
+            targetSlot = selectedTrack;
           }
 
           const trk = tracks[targetSlot];
@@ -1343,6 +1378,9 @@
 
     downloadBtn.addEventListener('click', async () => {
       ensureAudio();
+      const loadedTracks = tracks.filter(t => t.loaded && t.buffer);
+      if (loadedTracks.length === 0) return;
+
       const prevLabel = downloadBtn.textContent;
       downloadBtn.textContent = '...';
       statusLabel.textContent = 'SAVING';
@@ -1351,7 +1389,6 @@
       try {
         const sampleRate = 44100;
         const hasLoop = loopEvents.length > 0 && loopDuration > 0;
-        const loadedTracks = tracks.filter(t => t.loaded && t.buffer);
         const maxTrackDur = loadedTracks.reduce((m, t) => Math.max(m, t.buffer.duration), 1.65);
 
         const renderDur = hasLoop ? (loopDuration / 1000) + 0.8 : maxTrackDur + 0.6;
